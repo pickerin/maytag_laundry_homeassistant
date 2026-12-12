@@ -313,16 +313,15 @@ def build_sensor_descriptions(
 
     if appliance_type == "dryer":
         # Dry temperature: always present for dryers; prefer profile options
-        dryer_temp_opts = (
-            profile.options.get("dryTemperature")
-            if profile else ["extraLow", "low", "medium", "high"]
-        )
+        # Without profile options this is a plain sensor, not an ENUM: a
+        # value outside a guessed option list (e.g. airOnly) would be dropped.
+        dryer_temp_opts = profile.options.get("dryTemperature") if profile else None
         descs.append(MaytagSensorDescription(
             key="dry_temperature",
             sensor_key="dry_temperature",
             name="Dry Temperature",
             icon="mdi:thermometer",
-            device_class=SensorDeviceClass.ENUM,
+            device_class=SensorDeviceClass.ENUM if dryer_temp_opts else None,
             options=dryer_temp_opts,
         ))
         # Profile-driven dryer option sensors

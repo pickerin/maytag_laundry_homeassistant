@@ -190,3 +190,9 @@ class TestLoadProfile:
         from custom_components.maytag_laundry.sensor import build_sensor_descriptions
         keys = [d.key for d in build_sensor_descriptions("washer", load_profile("W11771387"))]
         assert "steam" not in keys
+
+    def test_unprofiled_dryer_dry_temperature_is_not_enum(self):
+        from custom_components.maytag_laundry.sensor import build_sensor_descriptions
+        descs = {d.key: d for d in build_sensor_descriptions("dryer", None)}
+        assert descs["dry_temperature"].device_class is None
+        assert descs["dry_temperature"].options is None
